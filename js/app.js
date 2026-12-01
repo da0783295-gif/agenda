@@ -7,21 +7,12 @@ const loginSeccion = document.getElementById("loginSeccion");
 const panelSeccion = document.getElementById("panelSeccion");
 const loginMensaje = document.getElementById("loginMensaje");
 
-function obtenerElemento(id) {
-    const elemento = document.getElementById(id);
-
-    if (!elemento) {
-        console.error("No se encontró el elemento:", id);
-    }
-
-    return elemento;
-}
-
-obtenerElemento("loginForm").addEventListener("submit", async function(e) {
+// INICIAR SESIÓN
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const correo = obtenerElemento("correo").value.trim();
-    const contrasena = obtenerElemento("contrasena").value;
+    const correo = document.getElementById("correo").value.trim();
+    const contrasena = document.getElementById("contrasena").value;
 
     loginMensaje.textContent = "Iniciando sesión...";
 
@@ -32,7 +23,6 @@ obtenerElemento("loginForm").addEventListener("submit", async function(e) {
 
     if (error) {
         loginMensaje.textContent = "Error: " + error.message;
-        console.error("Error de inicio de sesión:", error);
         return;
     }
 
@@ -40,6 +30,7 @@ obtenerElemento("loginForm").addEventListener("submit", async function(e) {
     mostrarPanel();
 });
 
+// COMPROBAR SESIÓN
 async function comprobarSesion() {
     const { data, error } = await db.auth.getSession();
 
@@ -54,13 +45,16 @@ async function comprobarSesion() {
     }
 }
 
+// MOSTRAR PANEL
 function mostrarPanel() {
     loginSeccion.classList.add("oculto");
     panelSeccion.classList.remove("oculto");
+
     cargarTodo();
 }
 
-obtenerElemento("btnCerrarSesion").addEventListener("click", async function() {
+// CERRAR SESIÓN
+document.getElementById("btnCerrarSesion").addEventListener("click", async function() {
     const { error } = await db.auth.signOut();
 
     if (error) {
@@ -69,187 +63,322 @@ obtenerElemento("btnCerrarSesion").addEventListener("click", async function() {
     }
 
     usuarioActual = null;
+
     panelSeccion.classList.add("oculto");
     loginSeccion.classList.remove("oculto");
 });
 
-document.querySelectorAll("nav button").forEach(function(boton) {
+// NAVEGACIÓN
+document.querySelectorAll("[data-seccion]").forEach(boton => {
     boton.addEventListener("click", function() {
-        document.querySelectorAll(".contenido").forEach(function(seccion) {
-            seccion.classList.add("oculto");
+        const seccion = this.dataset.seccion;
+
+        document.querySelectorAll(".seccion").forEach(elemento => {
+            elemento.classList.add("oculto");
         });
 
-        obtenerElemento(boton.dataset.seccion).classList.remove("oculto");
+        const seleccionada = document.getElementById(seccion);
+
+        if (seleccionada) {
+            seleccionada.classList.remove("oculto");
+        }
     });
 });
 
+// CARGAR TODA LA INFORMACIÓN
 async function cargarTodo() {
+    if (!usuarioActual) return;
+
     await cargarMaterias();
     await cargarActividades();
     await cargarRecordatorios();
 }
 
-obtenerElemento("materiaForm").addEventListener("submit", async function(e) {
+// ESCAPAR TEXTO HTML
+function escapar(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caracter]);
+}
+
+// ============================
+// MATERIAS
+// ============================
+
+// REGISTRAR MATERIA
+document.getElementById("materiaForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const nombre = obtenerElemento("nombreMateria").value.trim();
-    const docente = obtenerElemento("docenteMateria").value.trim();
+    const nombre = document.getElementById("nombreMateria").value.trim();
+    const docente = document.getElementById("docenteMateria").value.trim();
+
+    if (!nombre) {
+        alert("Escribe el nombre de la materia.");
+        return;
+    }
 
     const { error } = await db.from("materias").insert({
         nombre: nombre,
-        docente: docente
+        docente: docente,
+        user_id: usuarioActual.id
     });
 
     if (error) {
-        alert(error.message);
+        console.error("Error al guardar materia:", error);
+        alert("Error al guardar materia: " + error.message);
         return;
     }
 
     this.reset();
-    cargarTodo();
+
+    alert("Materia registrada correctamente.");
+
+    await cargarMaterias();
+    await cargarActividades();
 });
 
+// CONSULTAR MATERIAS
 async function cargarMaterias() {
-    const { data, error } = await db.from("materias").select("*").order("id");
+    const lista = document.getElementById("listaMaterias");
+    const selector = document.getElementById("materiaActividad");
+
+    const { data, error } = await db
+        .from("materias")
+        .select("*")
+        .order("id", { ascending: true });
 
     if (error) {
-        console.error(error);
+        console.error("Error al cargar materias:", error);
+        lista.innerHTML = "<p>No se pudieron cargar las materias.</p>";
         return;
     }
 
-    const lista = obtenerElemento("listaMaterias");
-    const select = obtenerElemento("materiaActividad");
-
     lista.innerHTML = "";
-    select.innerHTML = '<option value="">Selecciona una materia</option>';
 
-    data.forEach(function(materia) {
+    selector.innerHTML = '<option value="">Selecciona una materia</option>';
+
+    data.forEach(materia => {
         lista.innerHTML += `
-            <div class="item">
-                <span>${escapar(materia.nombre)} - ${escapar(materia.docente || "Sin docente")}</span>
-                <button onclick="eliminarRegistro('materias', ${materia.id})">Eliminar</button>
+            <div class="elemento">
+                <h3>${escapar(materia.nombre)}</h3>
+                <p>Docente: ${escapar(materia.docente || materia.profesor || "No registrado")}</p>
+                <button type="button" onclick="eliminarRegistro('materias', ${materia.id})">
+                    Eliminar
+                </button>
             </div>
         `;
 
-        select.innerHTML += `
-            <option value="${materia.id}">${escapar(materia.nombre)}</option>
+        selector.innerHTML += `
+            <option value="${materia.id}">
+                ${escapar(materia.nombre)}
+            </option>
         `;
     });
 
-    obtenerElemento("totalMaterias").textContent = data.length;
+    document.getElementById("totalMaterias").textContent = data.length;
 }
 
-obtenerElemento("actividadForm").addEventListener("submit", async function(e) {
+// ============================
+// ACTIVIDADES
+// ============================
+
+// REGISTRAR ACTIVIDAD
+document.getElementById("actividadForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const nombre = obtenerElemento("nombreActividad").value.trim();
-    const fecha = obtenerElemento("fechaActividad").value;
-    const materia_id = obtenerElemento("materiaActividad").value;
+    const nombre = document.getElementById("nombreActividad").value.trim();
+    const fecha = document.getElementById("fechaActividad").value;
+    const materiaId = document.getElementById("materiaActividad").value;
 
-    const { error } = await db.from("actividades").insert({
+    if (!nombre || !fecha) {
+        alert("Completa el nombre y la fecha de entrega.");
+        return;
+    }
+
+    const actividad = {
         nombre: nombre,
+        tarea: nombre,
         fecha: fecha,
-        materia_id: materia_id
-    });
+        fecha_entrega: fecha,
+        hora_entrega: "23:59:00",
+        materia_id: materiaId ? Number(materiaId) : null,
+        user_id: usuarioActual.id
+    };
+
+    const { data, error } = await db
+        .from("actividades")
+        .insert(actividad)
+        .select();
+
+    console.log("Actividad registrada:", data);
+    console.log("Error de actividad:", error);
 
     if (error) {
-        alert(error.message);
+        alert("Error al guardar actividad: " + error.message);
         return;
     }
 
     this.reset();
-    cargarTodo();
+
+    alert("Actividad registrada correctamente.");
+
+    await cargarActividades();
 });
 
+// CONSULTAR ACTIVIDADES
 async function cargarActividades() {
-    const { data, error } = await db.from("actividades").select("*").order("fecha");
+    const lista = document.getElementById("listaActividades");
+
+    const { data, error } = await db
+        .from("actividades")
+        .select("*, materias(nombre)")
+        .order("fecha_entrega", { ascending: true });
 
     if (error) {
-        console.error(error);
+        console.error("Error al cargar actividades:", error);
+
+        // Segundo intento si no está disponible la relación de materias
+        const resultado = await db
+            .from("actividades")
+            .select("*")
+            .order("fecha_entrega", { ascending: true });
+
+        if (resultado.error) {
+            console.error(resultado.error);
+            lista.innerHTML = "<p>No se pudieron cargar las actividades.</p>";
+            return;
+        }
+
+        mostrarActividades(resultado.data);
         return;
     }
 
-    const lista = obtenerElemento("listaActividades");
+    mostrarActividades(data);
+}
+
+function mostrarActividades(actividades) {
+    const lista = document.getElementById("listaActividades");
+
     lista.innerHTML = "";
 
-    data.forEach(function(actividad) {
+    actividades.forEach(actividad => {
+        const nombre = actividad.nombre || actividad.tarea || "Actividad";
+        const fecha = actividad.fecha_entrega || actividad.fecha || "Sin fecha";
+        const materia = actividad.materias?.nombre || "Sin materia";
+
         lista.innerHTML += `
-            <div class="item">
-                <span>${escapar(actividad.nombre)} - ${escapar(actividad.fecha)}</span>
-                <button onclick="eliminarRegistro('actividades', ${actividad.id})">Eliminar</button>
+            <div class="elemento">
+                <h3>${escapar(nombre)}</h3>
+                <p>Materia: ${escapar(materia)}</p>
+                <p>Fecha de entrega: ${escapar(fecha)}</p>
+                <p>Hora: ${escapar(actividad.hora_entrega || "23:59")}</p>
+                <p>Prioridad: ${escapar(actividad.prioridad || "Normal")}</p>
+                <p>Estado: ${escapar(actividad.estado || "Pendiente")}</p>
+                <button type="button" onclick="eliminarRegistro('actividades', ${actividad.id})">
+                    Eliminar
+                </button>
             </div>
         `;
     });
 
-    obtenerElemento("totalActividades").textContent = data.length;
+    document.getElementById("totalActividades").textContent = actividades.length;
 }
 
-obtenerElemento("recordatorioForm").addEventListener("submit", async function(e) {
+// ============================
+// RECORDATORIOS
+// ============================
+
+// REGISTRAR RECORDATORIO
+document.getElementById("recordatorioForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const nombre = obtenerElemento("nombreRecordatorio").value.trim();
-    const fecha = obtenerElemento("fechaRecordatorio").value || null;
+    const nombre = document.getElementById("nombreRecordatorio").value.trim();
+    const fecha = document.getElementById("fechaRecordatorio").value;
+
+    if (!nombre || !fecha) {
+        alert("Completa el nombre y la fecha del recordatorio.");
+        return;
+    }
 
     const { error } = await db.from("recordatorios").insert({
         nombre: nombre,
-        fecha: fecha
+        fecha: fecha,
+        user_id: usuarioActual.id
     });
 
     if (error) {
-        alert(error.message);
+        console.error("Error al guardar recordatorio:", error);
+        alert("Error al guardar recordatorio: " + error.message);
         return;
     }
 
     this.reset();
-    cargarTodo();
+
+    alert("Recordatorio registrado correctamente.");
+
+    await cargarRecordatorios();
 });
 
+// CONSULTAR RECORDATORIOS
 async function cargarRecordatorios() {
-    const { data, error } = await db.from("recordatorios").select("*").order("id");
+    const lista = document.getElementById("listaRecordatorios");
+
+    const { data, error } = await db
+        .from("recordatorios")
+        .select("*")
+        .order("id", { ascending: true });
 
     if (error) {
-        console.error(error);
+        console.error("Error al cargar recordatorios:", error);
+        lista.innerHTML = "<p>No se pudieron cargar los recordatorios.</p>";
         return;
     }
 
-    const lista = obtenerElemento("listaRecordatorios");
     lista.innerHTML = "";
 
-    data.forEach(function(recordatorio) {
+    data.forEach(recordatorio => {
         lista.innerHTML += `
-            <div class="item">
-                <span>${escapar(recordatorio.nombre)} - ${escapar(recordatorio.fecha || "Sin fecha")}</span>
-                <button onclick="eliminarRegistro('recordatorios', ${recordatorio.id})">Eliminar</button>
+            <div class="elemento">
+                <h3>${escapar(recordatorio.nombre)}</h3>
+                <p>Fecha: ${escapar(recordatorio.fecha)}</p>
+                <button type="button" onclick="eliminarRegistro('recordatorios', ${recordatorio.id})">
+                    Eliminar
+                </button>
             </div>
         `;
     });
 
-    obtenerElemento("totalRecordatorios").textContent = data.length;
+    document.getElementById("totalRecordatorios").textContent = data.length;
 }
 
-async function eliminarRegistro(tabla, id) {
-    if (!confirm("¿Deseas eliminar este registro?")) return;
+// ============================
+// ELIMINAR REGISTROS
+// ============================
 
-    const { error } = await db.from(tabla).delete().eq("id", id);
+async function eliminarRegistro(tabla, id) {
+    const confirmar = confirm("¿Seguro que deseas eliminar este registro?");
+
+    if (!confirmar) return;
+
+    const { error } = await db
+        .from(tabla)
+        .delete()
+        .eq("id", id);
 
     if (error) {
-        alert(error.message);
+        console.error("Error al eliminar:", error);
+        alert("No se pudo eliminar: " + error.message);
         return;
     }
 
-    cargarTodo();
+    alert("Registro eliminado correctamente.");
+
+    await cargarTodo();
 }
 
-function escapar(valor) {
-    return String(valor).replace(/[&<>"']/g, function(caracter) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        }[caracter];
-    });
-}
-
+// INICIAR APLICACIÓN
 comprobarSesion();
