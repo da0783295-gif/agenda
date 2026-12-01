@@ -1,41 +1,73 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Agenda Académica</title>
 
     <link rel="stylesheet" href="css/estilos.css">
 </head>
+
 <body>
 
     <!-- INICIO DE SESION -->
+
     <section id="login" class="login-container">
+
         <div class="login-card">
+
             <h1>Agenda Académica</h1>
+
             <p>Organiza tu vida universitaria</p>
 
             <form id="loginForm">
+
                 <label>Correo electrónico</label>
-                <input type="email" id="correo" required>
+
+                <input
+                    type="email"
+                    id="correo"
+                    placeholder="Tu correo electrónico"
+                    required
+                >
 
                 <label>Contraseña</label>
-                <input type="password" id="contrasena" required>
 
-                <button type="submit">Iniciar sesión</button>
+                <input
+                    type="password"
+                    id="contrasena"
+                    placeholder="Tu contraseña"
+                    required
+                >
+
+                <button type="submit" id="btnLogin">
+                    Iniciar sesión
+                </button>
+
                 <p id="loginMensaje"></p>
+
             </form>
+
         </div>
+
     </section>
 
-    <!-- APLICACION -->
+    <!-- APLICACION PRINCIPAL -->
+
     <div id="app" class="app oculto">
 
         <aside class="sidebar">
-            <h2>Agenda<span>Académica</span></h2>
+
+            <h2>
+                Agenda
+                <span>Académica</span>
+            </h2>
 
             <nav>
+
                 <button class="nav-btn activo" data-seccion="inicio">
                     Inicio
                 </button>
@@ -51,31 +83,38 @@
                 <button class="nav-btn" data-seccion="recordatorios">
                     Recordatorios
                 </button>
+
             </nav>
 
             <button id="cerrarSesion" class="logout">
                 Cerrar sesión
             </button>
+
         </aside>
 
         <main class="contenido">
 
             <header class="encabezado">
+
                 <div>
                     <h1>Mi agenda</h1>
                     <p>Controla tus actividades académicas</p>
                 </div>
 
                 <div class="usuario">
-                    <span>Estudiante</span>
+                    Estudiante
                 </div>
+
             </header>
 
             <!-- INICIO -->
+
             <section id="inicio" class="seccion">
+
                 <h2>Panel principal</h2>
 
                 <div class="estadisticas">
+
                     <div class="estadistica">
                         <p>Materias</p>
                         <h2 id="totalMaterias">0</h2>
@@ -95,19 +134,27 @@
                         <p>Recordatorios</p>
                         <h2 id="totalRecordatorios">0</h2>
                     </div>
+
                 </div>
 
                 <div class="panel">
+
                     <h2>Próximas actividades</h2>
+
                     <div id="resumenActividades"></div>
+
                 </div>
+
             </section>
 
             <!-- MATERIAS -->
+
             <section id="materias" class="seccion oculto">
+
                 <h2>Mis materias</h2>
 
                 <form id="materiaForm" class="formulario">
+
                     <input
                         type="text"
                         id="nombreMateria"
@@ -121,14 +168,20 @@
                         placeholder="Nombre del profesor"
                     >
 
-                    <button type="submit">Agregar materia</button>
+                    <button type="submit">
+                        Agregar materia
+                    </button>
+
                 </form>
 
                 <div id="listaMaterias" class="lista"></div>
+
             </section>
 
             <!-- ACTIVIDADES -->
+
             <section id="actividades" class="seccion oculto">
+
                 <h2>Actividades académicas</h2>
 
                 <form id="actividadForm" class="formulario">
@@ -142,36 +195,58 @@
 
                     <textarea
                         id="descripcionActividad"
-                        placeholder="Descripción"
+                        placeholder="Descripción de la actividad"
                     ></textarea>
+
+                    <label>Materia</label>
 
                     <select id="materiaActividad">
                         <option value="">Sin materia</option>
                     </select>
 
                     <label>Fecha de entrega</label>
-                    <input type="date" id="fechaEntrega" required>
+
+                    <input
+                        type="date"
+                        id="fechaEntrega"
+                        required
+                    >
 
                     <label>Hora de entrega</label>
-                    <input type="time" id="horaEntrega">
+
+                    <input
+                        type="time"
+                        id="horaEntrega"
+                    >
+
+                    <label>Prioridad</label>
 
                     <select id="prioridad">
-                        <option value="Baja">Prioridad baja</option>
-                        <option value="Media" selected>Prioridad media</option>
-                        <option value="Alta">Prioridad alta</option>
+
+                        <option value="Baja">Baja</option>
+                        <option value="Media" selected>Media</option>
+                        <option value="Alta">Alta</option>
+
                     </select>
 
-                    <button type="submit">Guardar actividad</button>
+                    <button type="submit">
+                        Guardar actividad
+                    </button>
+
                 </form>
 
                 <div id="listaActividades" class="lista"></div>
+
             </section>
 
             <!-- RECORDATORIOS -->
+
             <section id="recordatorios" class="seccion oculto">
+
                 <h2>Mis recordatorios</h2>
 
                 <form id="recordatorioForm" class="formulario">
+
                     <input
                         type="text"
                         id="tituloRecordatorio"
@@ -185,23 +260,46 @@
                     ></textarea>
 
                     <label>Fecha</label>
-                    <input type="date" id="fechaRecordatorio" required>
+
+                    <input
+                        type="date"
+                        id="fechaRecordatorio"
+                        required
+                    >
 
                     <label>Hora</label>
-                    <input type="time" id="horaRecordatorio">
 
-                    <button type="submit">Agregar recordatorio</button>
+                    <input
+                        type="time"
+                        id="horaRecordatorio"
+                    >
+
+                    <button type="submit">
+                        Agregar recordatorio
+                    </button>
+
                 </form>
 
                 <div id="listaRecordatorios" class="lista"></div>
+
             </section>
 
         </main>
+
     </div>
 
+    <!-- BIBLIOTECA SUPABASE: SOLAMENTE UNA VEZ -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CONEXION -->
+
     <script src="js/supabase.js"></script>
+
+    <!-- FUNCIONES DE LA APLICACION -->
+
     <script src="js/app.js"></script>
 
 </body>
+
 </html>
