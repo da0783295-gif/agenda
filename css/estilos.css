@@ -83,6 +83,11 @@ button:hover {
     margin-top: 10px;
 }
 
+#loginMensaje {
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
 /* ESTRUCTURA */
 
 .app {
@@ -124,7 +129,6 @@ button:hover {
 .nav-btn:hover,
 .nav-btn.activo {
     background: #2563eb;
-    color: white;
 }
 
 .logout {
@@ -136,8 +140,8 @@ button:hover {
 
 .contenido {
     flex: 1;
-    padding: 35px;
     min-width: 0;
+    padding: 35px;
 }
 
 .encabezado {
@@ -195,9 +199,10 @@ button:hover {
     margin: 0;
 }
 
-/* PANELES Y FORMULARIOS */
+/* PANELES */
 
-.panel, .formulario {
+.panel,
+.formulario {
     background: white;
     padding: 22px;
     border-radius: 12px;
@@ -210,10 +215,6 @@ button:hover {
     display: flex;
     flex-direction: column;
     gap: 5px;
-}
-
-.formulario button {
-    margin-top: 8px;
 }
 
 /* LISTAS */
@@ -230,6 +231,7 @@ button:hover {
     padding: 20px;
     box-shadow: 0 3px 12px #00000008;
     border-left: 4px solid #2563eb;
+    overflow-wrap: anywhere;
 }
 
 .elemento h3 {
@@ -240,7 +242,6 @@ button:hover {
 .elemento p {
     color: #64748b;
     margin-bottom: 8px;
-    overflow-wrap: anywhere;
 }
 
 .elemento button {
@@ -255,10 +256,6 @@ button:hover {
 
 .btn-terminar {
     background: #16a34a;
-}
-
-#loginMensaje {
-    margin-top: 12px;
 }
 
 /* RESPONSIVE */
@@ -291,12 +288,12 @@ button:hover {
         padding: 20px;
     }
 
-    .estadisticas {
-        grid-template-columns: 1fr 1fr;
-    }
-
     .encabezado {
         align-items: flex-start;
         gap: 15px;
+    }
+
+    .estadisticas {
+        grid-template-columns: 1fr 1fr;
     }
 }
