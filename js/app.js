@@ -7,11 +7,21 @@ const loginSeccion = document.getElementById("loginSeccion");
 const panelSeccion = document.getElementById("panelSeccion");
 const loginMensaje = document.getElementById("loginMensaje");
 
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
+function obtenerElemento(id) {
+    const elemento = document.getElementById(id);
+
+    if (!elemento) {
+        console.error("No se encontró el elemento:", id);
+    }
+
+    return elemento;
+}
+
+obtenerElemento("loginForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const correo = document.getElementById("correo").value.trim();
-    const contrasena = document.getElementById("contrasena").value;
+    const correo = obtenerElemento("correo").value.trim();
+    const contrasena = obtenerElemento("contrasena").value;
 
     loginMensaje.textContent = "Iniciando sesión...";
 
@@ -21,7 +31,8 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     });
 
     if (error) {
-        loginMensaje.textContent = "No se pudo iniciar sesión: " + error.message;
+        loginMensaje.textContent = "Error: " + error.message;
+        console.error("Error de inicio de sesión:", error);
         return;
     }
 
@@ -33,7 +44,7 @@ async function comprobarSesion() {
     const { data, error } = await db.auth.getSession();
 
     if (error) {
-        loginMensaje.textContent = error.message;
+        console.error(error);
         return;
     }
 
@@ -49,7 +60,7 @@ function mostrarPanel() {
     cargarTodo();
 }
 
-document.getElementById("btnCerrarSesion").addEventListener("click", async function() {
+obtenerElemento("btnCerrarSesion").addEventListener("click", async function() {
     const { error } = await db.auth.signOut();
 
     if (error) {
@@ -60,7 +71,6 @@ document.getElementById("btnCerrarSesion").addEventListener("click", async funct
     usuarioActual = null;
     panelSeccion.classList.add("oculto");
     loginSeccion.classList.remove("oculto");
-    loginMensaje.textContent = "";
 });
 
 document.querySelectorAll("nav button").forEach(function(boton) {
@@ -69,7 +79,7 @@ document.querySelectorAll("nav button").forEach(function(boton) {
             seccion.classList.add("oculto");
         });
 
-        document.getElementById(boton.dataset.seccion).classList.remove("oculto");
+        obtenerElemento(boton.dataset.seccion).classList.remove("oculto");
     });
 });
 
@@ -79,11 +89,11 @@ async function cargarTodo() {
     await cargarRecordatorios();
 }
 
-document.getElementById("materiaForm").addEventListener("submit", async function(e) {
+obtenerElemento("materiaForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const nombre = document.getElementById("nombreMateria").value.trim();
-    const docente = document.getElementById("docenteMateria").value.trim();
+    const nombre = obtenerElemento("nombreMateria").value.trim();
+    const docente = obtenerElemento("docenteMateria").value.trim();
 
     const { error } = await db.from("materias").insert({
         nombre: nombre,
@@ -91,7 +101,7 @@ document.getElementById("materiaForm").addEventListener("submit", async function
     });
 
     if (error) {
-        alert("Error al guardar materia: " + error.message);
+        alert(error.message);
         return;
     }
 
@@ -100,17 +110,15 @@ document.getElementById("materiaForm").addEventListener("submit", async function
 });
 
 async function cargarMaterias() {
-    const { data, error } = await db.from("materias")
-        .select("*")
-        .order("id");
+    const { data, error } = await db.from("materias").select("*").order("id");
 
     if (error) {
-        alert("Error al cargar materias: " + error.message);
+        console.error(error);
         return;
     }
 
-    const lista = document.getElementById("listaMaterias");
-    const select = document.getElementById("materiaActividad");
+    const lista = obtenerElemento("listaMaterias");
+    const select = obtenerElemento("materiaActividad");
 
     lista.innerHTML = "";
     select.innerHTML = '<option value="">Selecciona una materia</option>';
@@ -118,7 +126,7 @@ async function cargarMaterias() {
     data.forEach(function(materia) {
         lista.innerHTML += `
             <div class="item">
-                <span><strong>${escapar(materia.nombre)}</strong> - ${escapar(materia.docente || "Sin docente")}</span>
+                <span>${escapar(materia.nombre)} - ${escapar(materia.docente || "Sin docente")}</span>
                 <button onclick="eliminarRegistro('materias', ${materia.id})">Eliminar</button>
             </div>
         `;
@@ -128,15 +136,15 @@ async function cargarMaterias() {
         `;
     });
 
-    document.getElementById("totalMaterias").textContent = data.length;
+    obtenerElemento("totalMaterias").textContent = data.length;
 }
 
-document.getElementById("actividadForm").addEventListener("submit", async function(e) {
+obtenerElemento("actividadForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const nombre = document.getElementById("nombreActividad").value.trim();
-    const fecha = document.getElementById("fechaActividad").value;
-    const materia_id = document.getElementById("materiaActividad").value;
+    const nombre = obtenerElemento("nombreActividad").value.trim();
+    const fecha = obtenerElemento("fechaActividad").value;
+    const materia_id = obtenerElemento("materiaActividad").value;
 
     const { error } = await db.from("actividades").insert({
         nombre: nombre,
@@ -145,7 +153,7 @@ document.getElementById("actividadForm").addEventListener("submit", async functi
     });
 
     if (error) {
-        alert("Error al guardar actividad: " + error.message);
+        alert(error.message);
         return;
     }
 
@@ -154,16 +162,14 @@ document.getElementById("actividadForm").addEventListener("submit", async functi
 });
 
 async function cargarActividades() {
-    const { data, error } = await db.from("actividades")
-        .select("*")
-        .order("fecha");
+    const { data, error } = await db.from("actividades").select("*").order("fecha");
 
     if (error) {
-        alert("Error al cargar actividades: " + error.message);
+        console.error(error);
         return;
     }
 
-    const lista = document.getElementById("listaActividades");
+    const lista = obtenerElemento("listaActividades");
     lista.innerHTML = "";
 
     data.forEach(function(actividad) {
@@ -175,14 +181,14 @@ async function cargarActividades() {
         `;
     });
 
-    document.getElementById("totalActividades").textContent = data.length;
+    obtenerElemento("totalActividades").textContent = data.length;
 }
 
-document.getElementById("recordatorioForm").addEventListener("submit", async function(e) {
+obtenerElemento("recordatorioForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const nombre = document.getElementById("nombreRecordatorio").value.trim();
-    const fecha = document.getElementById("fechaRecordatorio").value || null;
+    const nombre = obtenerElemento("nombreRecordatorio").value.trim();
+    const fecha = obtenerElemento("fechaRecordatorio").value || null;
 
     const { error } = await db.from("recordatorios").insert({
         nombre: nombre,
@@ -190,7 +196,7 @@ document.getElementById("recordatorioForm").addEventListener("submit", async fun
     });
 
     if (error) {
-        alert("Error al guardar recordatorio: " + error.message);
+        alert(error.message);
         return;
     }
 
@@ -199,16 +205,14 @@ document.getElementById("recordatorioForm").addEventListener("submit", async fun
 });
 
 async function cargarRecordatorios() {
-    const { data, error } = await db.from("recordatorios")
-        .select("*")
-        .order("id");
+    const { data, error } = await db.from("recordatorios").select("*").order("id");
 
     if (error) {
-        alert("Error al cargar recordatorios: " + error.message);
+        console.error(error);
         return;
     }
 
-    const lista = document.getElementById("listaRecordatorios");
+    const lista = obtenerElemento("listaRecordatorios");
     lista.innerHTML = "";
 
     data.forEach(function(recordatorio) {
@@ -220,20 +224,16 @@ async function cargarRecordatorios() {
         `;
     });
 
-    document.getElementById("totalRecordatorios").textContent = data.length;
+    obtenerElemento("totalRecordatorios").textContent = data.length;
 }
 
 async function eliminarRegistro(tabla, id) {
-    if (!confirm("¿Deseas eliminar este registro?")) {
-        return;
-    }
+    if (!confirm("¿Deseas eliminar este registro?")) return;
 
-    const { error } = await db.from(tabla)
-        .delete()
-        .eq("id", id);
+    const { error } = await db.from(tabla).delete().eq("id", id);
 
     if (error) {
-        alert("Error al eliminar: " + error.message);
+        alert(error.message);
         return;
     }
 
