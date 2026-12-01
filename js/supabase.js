@@ -1,21 +1,11 @@
 
-// ======================================
-// CONEXION DE AGENDA ACADEMICA
-// ======================================
+const SUPABASE_URL = "https://vwbjihftkxvlkkzadwti.supabase.co";
 
-// 1. PEGA AQUI LOS DATOS DE TU PROYECTO
-
-const SUPABASE_URL = "https://vwbjihftkxvlkkzadwti.supabase.co/rest/v1/";
-
-const SUPABASE_KEY = "sb_publishable_Ynmkty340UdRBhqM2ftThw_Qnja84v_";
-
-// 2. COMPROBAR LA BIBLIOTECA
+const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
 
 if (!window.supabase || !window.supabase.createClient) {
-    throw new Error("No se pudo cargar Supabase");
+    throw new Error("No se pudo cargar la librería de Supabase");
 }
-
-// 3. CREAR LA CONEXION UNA SOLA VEZ
 
 window.supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
