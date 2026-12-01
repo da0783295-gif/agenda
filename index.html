@@ -12,19 +12,36 @@
     <div class="contenedor">
 
         <section id="loginSeccion" class="login">
-            <h1>Agenda Académica</h1>
-            <p>Organiza tu vida universitaria</p>
+            <div class="login-contenido">
+                <div class="login-icono">AA</div>
 
-            <form id="loginForm">
-                <label>Correo electrónico</label>
-                <input type="email" id="correo" required>
+                <h1>Agenda Académica</h1>
+                <p>Organiza tu vida universitaria</p>
 
-                <label>Contraseña</label>
-                <input type="password" id="contrasena" required>
+                <form id="loginForm">
 
-                <button type="submit">Iniciar sesión</button>
-                <p id="loginMensaje"></p>
-            </form>
+                    <label for="correo">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="correo"
+                        placeholder="tu correo electrónico"
+                        required
+                    >
+
+                    <label for="contrasena">Contraseña</label>
+                    <input
+                        type="password"
+                        id="contrasena"
+                        placeholder="Ingresa tu contraseña"
+                        required
+                    >
+
+                    <button type="submit">Iniciar sesión</button>
+
+                    <p id="loginMensaje"></p>
+
+                </form>
+            </div>
         </section>
 
         <section id="panelSeccion" class="panel oculto">
@@ -72,11 +89,18 @@
                     <h2>Mis materias</h2>
 
                     <form id="materiaForm">
-                        <input type="text" id="nombreMateria"
-                               placeholder="Nombre de la materia" required>
+                        <input
+                            type="text"
+                            id="nombreMateria"
+                            placeholder="Nombre de la materia"
+                            required
+                        >
 
-                        <input type="text" id="docenteMateria"
-                               placeholder="Nombre del docente">
+                        <input
+                            type="text"
+                            id="docenteMateria"
+                            placeholder="Nombre del docente"
+                        >
 
                         <button type="submit">Agregar materia</button>
                     </form>
@@ -88,10 +112,18 @@
                     <h2>Mis actividades</h2>
 
                     <form id="actividadForm">
-                        <input type="text" id="nombreActividad"
-                               placeholder="Nombre de la actividad" required>
+                        <input
+                            type="text"
+                            id="nombreActividad"
+                            placeholder="Nombre de la actividad"
+                            required
+                        >
 
-                        <input type="date" id="fechaActividad" required>
+                        <input
+                            type="date"
+                            id="fechaActividad"
+                            required
+                        >
 
                         <select id="materiaActividad" required>
                             <option value="">Selecciona una materia</option>
@@ -107,10 +139,17 @@
                     <h2>Mis recordatorios</h2>
 
                     <form id="recordatorioForm">
-                        <input type="text" id="nombreRecordatorio"
-                               placeholder="Escribe un recordatorio" required>
+                        <input
+                            type="text"
+                            id="nombreRecordatorio"
+                            placeholder="Escribe un recordatorio"
+                            required
+                        >
 
-                        <input type="date" id="fechaRecordatorio">
+                        <input
+                            type="date"
+                            id="fechaRecordatorio"
+                        >
 
                         <button type="submit">Agregar recordatorio</button>
                     </form>
