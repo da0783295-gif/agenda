@@ -1,305 +1,136 @@
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Agenda Académica</title>
-
     <link rel="stylesheet" href="css/estilos.css">
 </head>
-
 <body>
 
-    <!-- INICIO DE SESION -->
+    <div class="contenedor">
 
-    <section id="login" class="login-container">
-
-        <div class="login-card">
-
+        <section id="loginSeccion" class="login">
             <h1>Agenda Académica</h1>
-
             <p>Organiza tu vida universitaria</p>
 
             <form id="loginForm">
-
                 <label>Correo electrónico</label>
-
-                <input
-                    type="email"
-                    id="correo"
-                    placeholder="Tu correo electrónico"
-                    required
-                >
+                <input type="email" id="correo" required>
 
                 <label>Contraseña</label>
-
-                <input
-                    type="password"
-                    id="contrasena"
-                    placeholder="Tu contraseña"
-                    required
-                >
+                <input type="password" id="contrasena" required>
 
                 <button type="submit" id="btnLogin">
                     Iniciar sesión
                 </button>
 
                 <p id="loginMensaje"></p>
-
             </form>
+        </section>
 
-        </div>
+        <section id="panelSeccion" class="panel oculto">
 
-    </section>
-
-    <!-- APLICACION PRINCIPAL -->
-
-    <div id="app" class="app oculto">
-
-        <aside class="sidebar">
-
-            <h2>
-                Agenda
-                <span>Académica</span>
-            </h2>
-
-            <nav>
-
-                <button class="nav-btn activo" data-seccion="inicio">
-                    Inicio
-                </button>
-
-                <button class="nav-btn" data-seccion="materias">
-                    Materias
-                </button>
-
-                <button class="nav-btn" data-seccion="actividades">
-                    Actividades
-                </button>
-
-                <button class="nav-btn" data-seccion="recordatorios">
-                    Recordatorios
-                </button>
-
-            </nav>
-
-            <button id="cerrarSesion" class="logout">
-                Cerrar sesión
-            </button>
-
-        </aside>
-
-        <main class="contenido">
-
-            <header class="encabezado">
-
+            <header>
                 <div>
-                    <h1>Mi agenda</h1>
-                    <p>Controla tus actividades académicas</p>
+                    <h1>Agenda Académica</h1>
+                    <p>Mi espacio universitario</p>
                 </div>
 
-                <div class="usuario">
-                    Estudiante
-                </div>
-
+                <button id="btnCerrarSesion" class="btn-secundario">
+                    Cerrar sesión
+                </button>
             </header>
 
-            <!-- INICIO -->
+            <nav>
+                <button data-seccion="inicio">Inicio</button>
+                <button data-seccion="materias">Materias</button>
+                <button data-seccion="actividades">Actividades</button>
+                <button data-seccion="recordatorios">Recordatorios</button>
+            </nav>
 
-            <section id="inicio" class="seccion">
+            <main>
 
-                <h2>Panel principal</h2>
+                <section id="inicio" class="contenido">
+                    <h2>Mi panel académico</h2>
 
-                <div class="estadisticas">
+                    <div class="estadisticas">
+                        <div class="tarjeta">
+                            <h3 id="totalMaterias">0</h3>
+                            <p>Materias</p>
+                        </div>
 
-                    <div class="estadistica">
-                        <p>Materias</p>
-                        <h2 id="totalMaterias">0</h2>
+                        <div class="tarjeta">
+                            <h3 id="totalActividades">0</h3>
+                            <p>Actividades</p>
+                        </div>
+
+                        <div class="tarjeta">
+                            <h3 id="totalRecordatorios">0</h3>
+                            <p>Recordatorios</p>
+                        </div>
                     </div>
+                </section>
 
-                    <div class="estadistica">
-                        <p>Actividades</p>
-                        <h2 id="totalActividades">0</h2>
-                    </div>
+                <section id="materias" class="contenido oculto">
+                    <h2>Mis materias</h2>
 
-                    <div class="estadistica">
-                        <p>Pendientes</p>
-                        <h2 id="totalPendientes">0</h2>
-                    </div>
+                    <form id="materiaForm">
+                        <input type="text" id="nombreMateria"
+                               placeholder="Nombre de la materia" required>
 
-                    <div class="estadistica">
-                        <p>Recordatorios</p>
-                        <h2 id="totalRecordatorios">0</h2>
-                    </div>
+                        <input type="text" id="docenteMateria"
+                               placeholder="Nombre del docente">
 
-                </div>
+                        <button type="submit">Agregar materia</button>
+                    </form>
 
-                <div class="panel">
+                    <div id="listaMaterias"></div>
+                </section>
 
-                    <h2>Próximas actividades</h2>
+                <section id="actividades" class="contenido oculto">
+                    <h2>Mis actividades</h2>
 
-                    <div id="resumenActividades"></div>
+                    <form id="actividadForm">
+                        <input type="text" id="nombreActividad"
+                               placeholder="Nombre de la actividad" required>
 
-                </div>
+                        <input type="date" id="fechaActividad" required>
 
-            </section>
+                        <select id="materiaActividad" required>
+                            <option value="">Selecciona una materia</option>
+                        </select>
 
-            <!-- MATERIAS -->
+                        <button type="submit">Agregar actividad</button>
+                    </form>
 
-            <section id="materias" class="seccion oculto">
+                    <div id="listaActividades"></div>
+                </section>
 
-                <h2>Mis materias</h2>
+                <section id="recordatorios" class="contenido oculto">
+                    <h2>Mis recordatorios</h2>
 
-                <form id="materiaForm" class="formulario">
+                    <form id="recordatorioForm">
+                        <input type="text" id="nombreRecordatorio"
+                               placeholder="Escribe un recordatorio" required>
 
-                    <input
-                        type="text"
-                        id="nombreMateria"
-                        placeholder="Nombre de la materia"
-                        required
-                    >
+                        <input type="date" id="fechaRecordatorio">
 
-                    <input
-                        type="text"
-                        id="profesor"
-                        placeholder="Nombre del profesor"
-                    >
+                        <button type="submit">Agregar recordatorio</button>
+                    </form>
 
-                    <button type="submit">
-                        Agregar materia
-                    </button>
+                    <div id="listaRecordatorios"></div>
+                </section>
 
-                </form>
-
-                <div id="listaMaterias" class="lista"></div>
-
-            </section>
-
-            <!-- ACTIVIDADES -->
-
-            <section id="actividades" class="seccion oculto">
-
-                <h2>Actividades académicas</h2>
-
-                <form id="actividadForm" class="formulario">
-
-                    <input
-                        type="text"
-                        id="tituloActividad"
-                        placeholder="Nombre de la actividad"
-                        required
-                    >
-
-                    <textarea
-                        id="descripcionActividad"
-                        placeholder="Descripción de la actividad"
-                    ></textarea>
-
-                    <label>Materia</label>
-
-                    <select id="materiaActividad">
-                        <option value="">Sin materia</option>
-                    </select>
-
-                    <label>Fecha de entrega</label>
-
-                    <input
-                        type="date"
-                        id="fechaEntrega"
-                        required
-                    >
-
-                    <label>Hora de entrega</label>
-
-                    <input
-                        type="time"
-                        id="horaEntrega"
-                    >
-
-                    <label>Prioridad</label>
-
-                    <select id="prioridad">
-
-                        <option value="Baja">Baja</option>
-                        <option value="Media" selected>Media</option>
-                        <option value="Alta">Alta</option>
-
-                    </select>
-
-                    <button type="submit">
-                        Guardar actividad
-                    </button>
-
-                </form>
-
-                <div id="listaActividades" class="lista"></div>
-
-            </section>
-
-            <!-- RECORDATORIOS -->
-
-            <section id="recordatorios" class="seccion oculto">
-
-                <h2>Mis recordatorios</h2>
-
-                <form id="recordatorioForm" class="formulario">
-
-                    <input
-                        type="text"
-                        id="tituloRecordatorio"
-                        placeholder="Título del recordatorio"
-                        required
-                    >
-
-                    <textarea
-                        id="descripcionRecordatorio"
-                        placeholder="Descripción"
-                    ></textarea>
-
-                    <label>Fecha</label>
-
-                    <input
-                        type="date"
-                        id="fechaRecordatorio"
-                        required
-                    >
-
-                    <label>Hora</label>
-
-                    <input
-                        type="time"
-                        id="horaRecordatorio"
-                    >
-
-                    <button type="submit">
-                        Agregar recordatorio
-                    </button>
-
-                </form>
-
-                <div id="listaRecordatorios" class="lista"></div>
-
-            </section>
-
-        </main>
+            </main>
+        </section>
 
     </div>
 
-    <!-- BIBLIOTECA SUPABASE: SOLAMENTE UNA VEZ -->
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <!-- CONEXION -->
-
     <script src="js/supabase.js"></script>
-
-    <!-- FUNCIONES DE LA APLICACION -->
-
     <script src="js/app.js"></script>
 
 </body>
-
 </html>
