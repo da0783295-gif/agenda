@@ -1,10 +1,10 @@
 
-const db = window.supabaseClient;
-
+let db = null;
 let usuarioActual = null;
 
 const $ = (id) => document.getElementById(id);
 
+// ESCAPAR TEXTO
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
         "&": "&amp;",
@@ -15,40 +15,53 @@ function escapar(texto) {
     })[c]);
 }
 
+// MOSTRAR ERRORES
 function mostrarError(titulo, error) {
     console.error(titulo, error);
 
-    alert(
+    const mensaje =
         titulo +
-        "\nCódigo: " + (error.code || "") +
-        "\nMensaje: " + (error.message || "") +
-        "\nDetalles: " + (error.details || "") +
-        "\nSugerencia: " + (error.hint || "")
-    );
+        "\nCódigo: " + (error?.code || "") +
+        "\nMensaje: " + (error?.message || "Error desconocido") +
+        "\nDetalles: " + (error?.details || "") +
+        "\nSugerencia: " + (error?.hint || "");
+
+    alert(mensaje);
 }
 
+// MOSTRAR LOGIN O PANEL
 function mostrarPanel(mostrar) {
-    $("loginSeccion").style.display = mostrar ? "none" : "flex";
-    $("panelSeccion").style.display = mostrar ? "block" : "none";
+    const login = $("loginSeccion");
+    const panel = $("panelSeccion");
+
+    if (login) {
+        login.style.display = mostrar ? "none" : "flex";
+    }
+
+    if (panel) {
+        panel.style.display = mostrar ? "flex" : "none";
+    }
 }
 
+// NAVEGACIÓN
 function mostrarSeccion(id) {
-    document.querySelectorAll(".contenido").forEach(s => {
-        s.style.display = "none";
+    document.querySelectorAll(".contenido").forEach(seccion => {
+        seccion.classList.add("oculto");
     });
 
     const destino = $(id);
 
     if (destino) {
-        destino.style.display = "block";
+        destino.classList.remove("oculto");
     }
 
-    document.querySelectorAll("[data-seccion]").forEach(b => {
-        b.classList.toggle("activo", b.dataset.seccion === id);
+    document.querySelectorAll("[data-seccion]").forEach(boton => {
+        boton.classList.toggle(
+            "activo",
+            boton.dataset.seccion === id
+        );
     });
 }
-
-// NAVEGACIÓN
 
 function configurarNavegacion() {
     document.querySelectorAll("[data-seccion]").forEach(boton => {
@@ -60,47 +73,71 @@ function configurarNavegacion() {
     mostrarSeccion("inicio");
 }
 
-// SESIÓN
-
+// INICIAR SESIÓN
 async function iniciarSesion(evento) {
     evento.preventDefault();
+
+    if (!db) {
+        $("loginMensaje").textContent =
+            "No se pudo conectar con Supabase. Revisa la conexión.";
+        return;
+    }
 
     const correo = $("correo").value.trim();
     const contrasena = $("contrasena").value;
 
     $("loginMensaje").textContent = "Iniciando sesión...";
 
-    const { data, error } = await db.auth.signInWithPassword({
-        email: correo,
-        password: contrasena
-    });
+    try {
+        const { data, error } = await db.auth.signInWithPassword({
+            email: correo,
+            password: contrasena
+        });
 
-    if (error) {
-        $("loginMensaje").textContent = error.message;
-        return;
+        if (error) {
+            $("loginMensaje").textContent = error.message;
+            return;
+        }
+
+        usuarioActual = data.user;
+
+        mostrarPanel(true);
+        mostrarSeccion("inicio");
+
+        await cargarTodo();
+
+    } catch (error) {
+        mostrarError("Error al iniciar sesión", error);
+        $("loginMensaje").textContent =
+            "No se pudo iniciar sesión.";
     }
-
-    usuarioActual = data.user;
-    mostrarPanel(true);
-    await cargarTodo();
 }
 
+// CERRAR SESIÓN
 async function cerrarSesion() {
-    const { error } = await db.auth.signOut();
+    if (!db) return;
 
-    if (error) {
+    try {
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            mostrarError("Error al cerrar sesión", error);
+            return;
+        }
+
+        usuarioActual = null;
+        mostrarPanel(false);
+
+    } catch (error) {
         mostrarError("Error al cerrar sesión", error);
-        return;
     }
-
-    usuarioActual = null;
-    mostrarPanel(false);
 }
 
-// MATERIAS
-
+// GUARDAR MATERIA
 async function guardarMateria(evento) {
     evento.preventDefault();
+
+    if (!usuarioActual) return;
 
     const materia = {
         nombre: $("nombreMateria").value.trim(),
@@ -108,18 +145,33 @@ async function guardarMateria(evento) {
         user_id: usuarioActual.id
     };
 
-    const { error } = await db.from("materias").insert(materia);
-
-    if (error) {
-        mostrarError("Error al guardar materia", error);
+    if (!materia.nombre) {
+        alert("Escribe el nombre de la materia.");
         return;
     }
 
-    $("materiaForm").reset();
-    alert("Materia guardada.");
-    await cargarTodo();
+    try {
+        const { error } = await db
+            .from("materias")
+            .insert(materia);
+
+        if (error) {
+            mostrarError("Error al guardar materia", error);
+            return;
+        }
+
+        $("materiaForm").reset();
+
+        alert("Materia guardada correctamente.");
+
+        await cargarTodo();
+
+    } catch (error) {
+        mostrarError("Error al guardar materia", error);
+    }
 }
 
+// CARGAR MATERIAS
 async function cargarMaterias() {
     const { data, error } = await db
         .from("materias")
@@ -132,14 +184,19 @@ async function cargarMaterias() {
         return;
     }
 
-    $("listaMaterias").innerHTML = "";
+    const lista = $("listaMaterias");
+    lista.innerHTML = "";
 
-    data.forEach(m => {
-        $("listaMaterias").innerHTML += `
+    data.forEach(materia => {
+        lista.innerHTML += `
             <div class="elemento-lista">
-                <h3>${escapar(m.nombre)}</h3>
-                <p>Docente: ${escapar(m.docente || m.profesor || "Sin asignar")}</p>
-                <button onclick="eliminarRegistro('materias',${m.id})">Eliminar</button>
+                <h3>${escapar(materia.nombre)}</h3>
+                <p>Docente: ${escapar(
+                    materia.docente || materia.profesor || "Sin asignar"
+                )}</p>
+                <button onclick="eliminarRegistro('materias', ${Number(materia.id)})">
+                    Eliminar
+                </button>
             </div>
         `;
     });
@@ -149,11 +206,14 @@ async function cargarMaterias() {
     const selector = $("materiaActividad");
     const anterior = selector.value;
 
-    selector.innerHTML = '<option value="">Selecciona una materia</option>';
+    selector.innerHTML =
+        '<option value="">Selecciona una materia</option>';
 
-    data.forEach(m => {
+    data.forEach(materia => {
         selector.innerHTML += `
-            <option value="${m.id}">${escapar(m.nombre)}</option>
+            <option value="${Number(materia.id)}">
+                ${escapar(materia.nombre)}
+            </option>
         `;
     });
 
@@ -162,10 +222,11 @@ async function cargarMaterias() {
     }
 }
 
-// ACTIVIDADES
-
+// GUARDAR ACTIVIDAD
 async function guardarActividad(evento) {
     evento.preventDefault();
+
+    if (!usuarioActual) return;
 
     const nombre = $("nombreActividad").value.trim();
     const fecha = $("fechaActividad").value;
@@ -188,26 +249,28 @@ async function guardarActividad(evento) {
         user_id: usuarioActual.id
     };
 
-    console.log("Actividad enviada:", actividad);
+    try {
+        const { error } = await db
+            .from("actividades")
+            .insert(actividad);
 
-    const { data, error } = await db
-        .from("actividades")
-        .insert(actividad)
-        .select();
+        if (error) {
+            mostrarError("Error al guardar actividad", error);
+            return;
+        }
 
-    if (error) {
+        $("actividadForm").reset();
+
+        alert("Actividad guardada correctamente.");
+
+        await cargarTodo();
+
+    } catch (error) {
         mostrarError("Error al guardar actividad", error);
-        return;
     }
-
-    console.log("Actividad registrada:", data);
-
-    $("actividadForm").reset();
-    alert("Actividad guardada correctamente.");
-
-    await cargarTodo();
 }
 
+// CARGAR ACTIVIDADES
 async function cargarActividades() {
     const { data, error } = await db
         .from("actividades")
@@ -222,14 +285,18 @@ async function cargarActividades() {
 
     $("listaActividades").innerHTML = "";
 
-    data.forEach(a => {
+    data.forEach(actividad => {
         $("listaActividades").innerHTML += `
             <div class="elemento-lista">
-                <h3>${escapar(a.tarea || a.nombre)}</h3>
-                <p>Fecha: ${escapar(a.fecha_entrega || a.fecha)}</p>
-                <p>Estado: ${escapar(a.estado || "Pendiente")}</p>
-                <p>Prioridad: ${escapar(a.prioridad || "Normal")}</p>
-                <button onclick="eliminarRegistro('actividades',${a.id})">Eliminar</button>
+                <h3>${escapar(actividad.tarea || actividad.nombre)}</h3>
+                <p>Fecha: ${escapar(
+                    actividad.fecha_entrega || actividad.fecha
+                )}</p>
+                <p>Estado: ${escapar(actividad.estado || "Pendiente")}</p>
+                <p>Prioridad: ${escapar(actividad.prioridad || "Normal")}</p>
+                <button onclick="eliminarRegistro('actividades', ${Number(actividad.id)})">
+                    Eliminar
+                </button>
             </div>
         `;
     });
@@ -237,10 +304,11 @@ async function cargarActividades() {
     $("totalActividades").textContent = data.length;
 }
 
-// RECORDATORIOS
-
+// GUARDAR RECORDATORIO
 async function guardarRecordatorio(evento) {
     evento.preventDefault();
+
+    if (!usuarioActual) return;
 
     const nombre = $("nombreRecordatorio").value.trim();
     const fecha = $("fechaRecordatorio").value;
@@ -250,22 +318,32 @@ async function guardarRecordatorio(evento) {
         return;
     }
 
-    const { error } = await db.from("recordatorios").insert({
-        nombre: nombre,
-        fecha: fecha,
-        user_id: usuarioActual.id
-    });
+    try {
+        const { error } = await db
+            .from("recordatorios")
+            .insert({
+                nombre: nombre,
+                fecha: fecha,
+                user_id: usuarioActual.id
+            });
 
-    if (error) {
+        if (error) {
+            mostrarError("Error al guardar recordatorio", error);
+            return;
+        }
+
+        $("recordatorioForm").reset();
+
+        alert("Recordatorio guardado correctamente.");
+
+        await cargarTodo();
+
+    } catch (error) {
         mostrarError("Error al guardar recordatorio", error);
-        return;
     }
-
-    $("recordatorioForm").reset();
-    alert("Recordatorio guardado.");
-    await cargarTodo();
 }
 
+// CARGAR RECORDATORIOS
 async function cargarRecordatorios() {
     const { data, error } = await db
         .from("recordatorios")
@@ -280,12 +358,14 @@ async function cargarRecordatorios() {
 
     $("listaRecordatorios").innerHTML = "";
 
-    data.forEach(r => {
+    data.forEach(recordatorio => {
         $("listaRecordatorios").innerHTML += `
             <div class="elemento-lista">
-                <h3>${escapar(r.nombre)}</h3>
-                <p>Fecha: ${escapar(r.fecha)}</p>
-                <button onclick="eliminarRegistro('recordatorios',${r.id})">Eliminar</button>
+                <h3>${escapar(recordatorio.nombre)}</h3>
+                <p>Fecha: ${escapar(recordatorio.fecha)}</p>
+                <button onclick="eliminarRegistro('recordatorios', ${Number(recordatorio.id)})">
+                    Eliminar
+                </button>
             </div>
         `;
     });
@@ -293,63 +373,84 @@ async function cargarRecordatorios() {
     $("totalRecordatorios").textContent = data.length;
 }
 
-// ELIMINAR
-
+// ELIMINAR REGISTROS
 async function eliminarRegistro(tabla, id) {
+    if (!usuarioActual) return;
+
+    const tablasPermitidas = [
+        "materias",
+        "actividades",
+        "recordatorios"
+    ];
+
+    if (!tablasPermitidas.includes(tabla)) return;
+
     if (!confirm("¿Deseas eliminar este registro?")) return;
 
-    const { error } = await db
-        .from(tabla)
-        .delete()
-        .eq("id", id)
-        .eq("user_id", usuarioActual.id);
+    try {
+        const { error } = await db
+            .from(tabla)
+            .delete()
+            .eq("id", id)
+            .eq("user_id", usuarioActual.id);
 
-    if (error) {
+        if (error) {
+            mostrarError("Error al eliminar", error);
+            return;
+        }
+
+        await cargarTodo();
+
+    } catch (error) {
         mostrarError("Error al eliminar", error);
-        return;
     }
-
-    await cargarTodo();
 }
 
-// CARGAR TODO
+// HACER DISPONIBLE LA FUNCIÓN PARA LOS BOTONES
+window.eliminarRegistro = eliminarRegistro;
 
+// CARGAR TODA LA INFORMACIÓN
 async function cargarTodo() {
-    if (!usuarioActual) return;
+    if (!usuarioActual || !db) return;
 
     try {
         await cargarMaterias();
     } catch (error) {
-        console.error("Error inesperado en materias:", error);
+        mostrarError("Error al cargar materias", error);
     }
 
     try {
         await cargarActividades();
     } catch (error) {
-        console.error("Error inesperado en actividades:", error);
+        mostrarError("Error al cargar actividades", error);
     }
 
     try {
         await cargarRecordatorios();
     } catch (error) {
-        console.error("Error inesperado en recordatorios:", error);
+        mostrarError("Error al cargar recordatorios", error);
     }
 }
 
-// INICIO
-
+// INICIALIZAR APLICACIÓN
 document.addEventListener("DOMContentLoaded", async () => {
 
-    // Mostrar el formulario por defecto
+    // Mostrar primero el formulario
     mostrarPanel(false);
-
-    if (!db) {
-        $("loginMensaje").textContent = "No se pudo conectar con Supabase.";
-        return;
-    }
 
     configurarNavegacion();
 
+    // Comprobar que Supabase esté disponible
+    db = window.supabaseClient || null;
+
+    if (!db) {
+        $("loginMensaje").textContent =
+            "No se pudo cargar Supabase. Comprueba los archivos de conexión.";
+        console.error("Supabase no está inicializado.");
+        return;
+    }
+
+    // Configurar formularios
     $("loginForm").addEventListener("submit", iniciarSesion);
     $("btnCerrarSesion").addEventListener("click", cerrarSesion);
     $("materiaForm").addEventListener("submit", guardarMateria);
@@ -363,23 +464,33 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (data.session) {
             usuarioActual = data.session.user;
+
             mostrarPanel(true);
+            mostrarSeccion("inicio");
+
             await cargarTodo();
+
         } else {
             mostrarPanel(false);
         }
 
     } catch (error) {
-        console.error("Error al iniciar aplicación:", error);
+        console.error("Error al comprobar sesión:", error);
+
         mostrarPanel(false);
+
         $("loginMensaje").textContent =
-            "No se pudo comprobar la sesión. Intenta iniciar sesión.";
+            "No se pudo comprobar la sesión. Puedes intentar iniciar sesión.";
     }
 
+    // ESCUCHAR CAMBIOS DE SESIÓN
     db.auth.onAuthStateChange((evento, session) => {
+
         if (evento === "SIGNED_OUT") {
             usuarioActual = null;
             mostrarPanel(false);
         }
+
     });
+
 });
