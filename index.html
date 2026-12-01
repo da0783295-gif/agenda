@@ -4,112 +4,344 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Agenda Académica - Organiza tus materias, actividades y recordatorios.">
+
     <title>Agenda Académica</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            background: #edf3fb;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .login {
-            background: white;
-            width: 90%;
-            max-width: 420px;
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.10);
-        }
-
-        .logo {
-            width: 65px;
-            height: 65px;
-            background: #1765cc;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 15px;
-            font-size: 23px;
-            font-weight: bold;
-            margin: 0 auto 20px;
-        }
-
-        h1 {
-            color: #17365d;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        p {
-            color: #718096;
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin: 15px 0 7px;
-            color: #34445a;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #ccd6e3;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 25px;
-            border: none;
-            border-radius: 8px;
-            background: #1765cc;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #104e9f;
-        }
-    </style>
+    <link rel="stylesheet" href="css/estilos.css">
 </head>
 
 <body>
 
-    <div class="login">
+    <!-- INICIO DE SESIÓN -->
+    <section id="loginSeccion" class="login">
+        <div class="login-contenido">
 
-        <div class="logo">AA</div>
+            <div class="login-icono">
+                <span>AA</span>
+            </div>
 
-        <h1>Agenda Académica</h1>
+            <h1>Agenda Académica</h1>
+            <p class="subtitulo">Organiza tu vida estudiantil</p>
 
-        <p>Organiza tu vida estudiantil</p>
+            <form id="loginForm">
 
-        <form>
-            <label for="correo">Correo electrónico</label>
-            <input type="email" id="correo" placeholder="Tu correo electrónico">
+                <div class="campo">
+                    <label for="correo">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="correo"
+                        placeholder="ejemplo@correo.com"
+                        required
+                    >
+                </div>
 
-            <label for="contrasena">Contraseña</label>
-            <input type="password" id="contrasena" placeholder="Tu contraseña">
+                <div class="campo">
+                    <label for="contrasena">Contraseña</label>
+                    <input
+                        type="password"
+                        id="contrasena"
+                        placeholder="Ingresa tu contraseña"
+                        required
+                    >
+                </div>
 
-            <button type="button">Iniciar sesión</button>
-        </form>
+                <button type="submit" class="btn-principal">
+                    Iniciar sesión
+                </button>
 
-    </div>
+                <p id="loginMensaje" class="mensaje"></p>
+
+            </form>
+
+            <p class="login-pie">
+                Agenda Académica © 2026
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- PANEL PRINCIPAL -->
+    <section id="panelSeccion" class="panel oculto">
+
+        <!-- BARRA LATERAL -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span class="logo-icono">AA</span>
+
+                <div>
+                    <h2>Agenda</h2>
+                    <small>Académica</small>
+                </div>
+            </div>
+
+            <nav class="menu">
+
+                <button type="button" class="menu-btn activo" data-seccion="inicio">
+                    <span>⌂</span>
+                    Inicio
+                </button>
+
+                <button type="button" class="menu-btn" data-seccion="materias">
+                    <span>▤</span>
+                    Mis materias
+                </button>
+
+                <button type="button" class="menu-btn" data-seccion="actividades">
+                    <span>✓</span>
+                    Actividades
+                </button>
+
+                <button type="button" class="menu-btn" data-seccion="recordatorios">
+                    <span>◷</span>
+                    Recordatorios
+                </button>
+
+            </nav>
+
+            <div class="sidebar-inferior">
+                <button type="button" id="btnCerrarSesion" class="btn-cerrar">
+                    Cerrar sesión
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="contenido-principal">
+
+            <!-- INICIO -->
+            <section id="inicio" class="contenido">
+
+                <div class="encabezado">
+                    <div>
+                        <h1>Mi espacio académico</h1>
+                        <p>Bienvenido a tu agenda personal.</p>
+                    </div>
+                </div>
+
+                <div class="estadisticas">
+
+                    <div class="tarjeta">
+                        <div class="tarjeta-icono azul">▤</div>
+                        <div>
+                            <p>Materias</p>
+                            <h2 id="totalMaterias">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="tarjeta">
+                        <div class="tarjeta-icono verde">✓</div>
+                        <div>
+                            <p>Actividades</p>
+                            <h2 id="totalActividades">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="tarjeta">
+                        <div class="tarjeta-icono naranja">◷</div>
+                        <div>
+                            <p>Recordatorios</p>
+                            <h2 id="totalRecordatorios">0</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="bienvenida">
+                    <h2>Organiza mejor tu tiempo</h2>
+
+                    <p>
+                        Administra tus materias, registra tus actividades
+                        y crea recordatorios para mantener tus tareas al día.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- MATERIAS -->
+            <section id="materias" class="contenido oculto">
+
+                <div class="encabezado">
+                    <div>
+                        <h1>Mis materias</h1>
+                        <p>Registra y administra tus materias.</p>
+                    </div>
+                </div>
+
+                <div class="tarjeta-formulario">
+
+                    <h2>Agregar materia</h2>
+
+                    <form id="materiaForm">
+
+                        <div class="campo">
+                            <label for="nombreMateria">Nombre de la materia</label>
+
+                            <input
+                                type="text"
+                                id="nombreMateria"
+                                placeholder="Ej. Programación"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="docenteMateria">Nombre del docente</label>
+
+                            <input
+                                type="text"
+                                id="docenteMateria"
+                                placeholder="Nombre del profesor"
+                            >
+                        </div>
+
+                        <button type="submit" class="btn-principal">
+                            Agregar materia
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="tarjeta-lista">
+                    <h2>Materias registradas</h2>
+                    <div id="listaMaterias"></div>
+                </div>
+
+            </section>
+
+
+            <!-- ACTIVIDADES -->
+            <section id="actividades" class="contenido oculto">
+
+                <div class="encabezado">
+                    <div>
+                        <h1>Actividades</h1>
+                        <p>Organiza tus tareas y trabajos escolares.</p>
+                    </div>
+                </div>
+
+                <div class="tarjeta-formulario">
+
+                    <h2>Agregar actividad</h2>
+
+                    <form id="actividadForm">
+
+                        <div class="campo">
+                            <label for="nombreActividad">Nombre de la actividad</label>
+
+                            <input
+                                type="text"
+                                id="nombreActividad"
+                                placeholder="Ej. Proyecto de programación"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="fechaActividad">Fecha de entrega</label>
+
+                            <input
+                                type="date"
+                                id="fechaActividad"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="materiaActividad">Materia</label>
+
+                            <select id="materiaActividad">
+                                <option value="">Selecciona una materia</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-principal">
+                            Agregar actividad
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="tarjeta-lista">
+                    <h2>Actividades registradas</h2>
+                    <div id="listaActividades"></div>
+                </div>
+
+            </section>
+
+
+            <!-- RECORDATORIOS -->
+            <section id="recordatorios" class="contenido oculto">
+
+                <div class="encabezado">
+                    <div>
+                        <h1>Recordatorios</h1>
+                        <p>No olvides tus pendientes importantes.</p>
+                    </div>
+                </div>
+
+                <div class="tarjeta-formulario">
+
+                    <h2>Crear recordatorio</h2>
+
+                    <form id="recordatorioForm">
+
+                        <div class="campo">
+                            <label for="nombreRecordatorio">Descripción</label>
+
+                            <input
+                                type="text"
+                                id="nombreRecordatorio"
+                                placeholder="Ej. Estudiar para el examen"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo">
+                            <label for="fechaRecordatorio">Fecha</label>
+
+                            <input
+                                type="date"
+                                id="fechaRecordatorio"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="btn-principal">
+                            Guardar recordatorio
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="tarjeta-lista">
+                    <h2>Mis recordatorios</h2>
+                    <div id="listaRecordatorios"></div>
+                </div>
+
+            </section>
+
+        </main>
+
+    </section>
+
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CONEXIÓN -->
+    <script src="js/supabase.js"></script>
+
+    <!-- FUNCIONES -->
+    <script src="js/app.js"></script>
 
 </body>
 </html>
